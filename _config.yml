@@ -1,0 +1,8 @@
+title: Cool and Uke
+url: https://www.coolanduke.org
+
+# Pages with a "---" header at the top are built from _layouts/default.html.
+# Every other file (the older HTML pages, PDFs, images) is published unchanged.
+exclude:
+  - README.md
+  - obsolete

@@ -1,0 +1,126 @@
+# Songs listed on "The Bench Songs" page.
+#
+# To add a song:
+#   1. Upload the PDF into the "bench" folder.
+#   2. Copy one of the entries below, paste it anywhere in this list, and
+#      change the details. The page sorts the songs into A-Z order itself.
+#
+#   title:     The name shown on the page.
+#   file:      The PDF's file name in the "bench" folder (exactly as it is spelled there).
+#   date:      Optional. Shown in brackets after the title, e.g. 25/01.
+#   highlight: Optional. "yes" shows the song in gold.
+#   hidden:    Optional. "yes" keeps the PDF on the site but leaves it off the list.
+#
+# Keep the two spaces at the start of each line under the "- title:" line.
+# If a title contains a colon (:), put the whole title in double quotes.
+
+- title: "7"
+  file: 7.pdf
+  date: 19/10
+  highlight: yes
+
+- title: A Thousand Trees
+  file: a_thousand_trees.pdf
+  date: 25/01
+
+- title: Armagideon Time
+  file: armagideon_time.pdf
+
+- title: Babylon
+  file: babylon.pdf
+  date: 11/01
+  highlight: yes
+
+- title: Belter
+  file: belter.pdf
+  date: 13/05
+
+- title: Broken Stones
+  file: broken_stones.pdf
+  date: 09/02
+  highlight: yes
+
+- title: C'est La Vie (1 page)
+  file: cest_la_vie_-_1.pdf
+  date: 25/01
+
+- title: C'est La Vie (2 pages)
+  file: cest_la_vie_-_2.pdf
+  date: 25/01
+
+- title: Everyday Is Like Sunday
+  file: everyday_is_like_sunday.pdf
+  hidden: yes
+
+- title: Gary
+  file: gary.pdf
+  date: 25/06
+  highlight: yes
+
+- title: Gaslight
+  file: gaslight.pdf
+  date: 22/07
+
+- title: Going Missing
+  file: going_missing.pdf
+  date: 11/02
+
+- title: Happy Birthday
+  file: happy_birthday.pdf
+
+- title: Happy Days
+  file: happy_days.pdf
+  date: 08/09
+  highlight: yes
+
+- title: Music When The Lights Go Out
+  file: music_when_the_lights_go_out.pdf
+  date: 5/12
+
+- title: New Town Velocity
+  file: new_town_velocity.pdf
+  date: 25/06
+  highlight: yes
+
+- title: Nice To Meet You (Capo 1st)
+  file: nice_to_meet_you_-_capo_1st.pdf
+  date: 22/07
+
+- title: Nice To Meet You (No Capo)
+  file: nice_to_meet_you_-_no_capo.pdf
+  date: 22/07
+
+- title: Run Run Run
+  file: run_run_run.pdf
+  date: 12/05
+  highlight: yes
+
+- title: Seventeen Going Under
+  file: seventeen_going_under.pdf
+  date: 11/02
+
+- title: She Drives Me Crazy
+  file: she_drives_me_crazy.pdf
+  date: 20/05
+
+- title: Spit Of You
+  file: spit_of_you.pdf
+  date: 11/02
+
+- title: Stand By Me
+  file: stand_by_me.pdf
+  date: 19/06
+
+- title: That's All
+  file: thats_all.pdf
+  date: 15/04
+  highlight: yes
+
+- title: Thorn In My Side
+  file: thorn_in_my_side.pdf
+  date: 15/07
+
+- title: You're In Love With A Psycho
+  file: youre_in_love_with_a_psycho.pdf
+  date: 19/10
+  highlight: yes

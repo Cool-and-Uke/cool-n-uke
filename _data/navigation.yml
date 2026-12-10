@@ -1,0 +1,10 @@
+# The site menu, in display order. Used by _layouts/default.html.
+# "id" is the page number left over from the old Weebly site; keep it unique.
+- { id: "576027963401123437", title: Home,            url: index.html }
+- { id: "854934831210083079", title: Song Books,      url: song-books.html }
+- { id: "207543615717025078", title: The Bench Songs, url: the-bench-songs.html }
+- { id: "379898843675700764", title: Videos,          url: videos.html }
+- { id: "917449092519787175", title: Live,            url: live.html }
+- { id: "833266421134807045", title: Contact,         url: contact.html }
+- { id: "509497056406099336", title: Friends Clubs,   url: friends-clubs.html }
+- { id: "433826411175367381", title: Set Lists,       url: set-lists.html }
