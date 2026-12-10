@@ -46,6 +46,20 @@ colon that isn't in "double quotes".
   no `---` header). They can be moved onto the template one at a time.
 - `bench/`, `uploads/`, `assets/`, `files/`: PDFs, images, styles and scripts.
 
+## Everything Everywhere songbook
+
+`uploads/everything_everywhere.pdf` holds every song from every songbook once,
+A to Z, with a cover and contents. It is built from the other songbook PDFs in
+`uploads/`, so rebuild it after changing or adding a songbook (Linux; needs
+poppler-utils, ghostscript, tesseract-ocr and chromium):
+
+```sh
+python3 tools/build_everything_everywhere.py
+```
+
+To add a new songbook, add it to `BOOKS` at the top of the script. The script
+lists every song and which book it was taken from, so check that list.
+
 ## Previewing locally (optional)
 
 Needs Ruby. Then:

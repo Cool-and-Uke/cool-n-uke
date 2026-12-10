@@ -6,3 +6,4 @@ url: https://www.coolanduke.org
 exclude:
   - README.md
   - obsolete
+  - tools
