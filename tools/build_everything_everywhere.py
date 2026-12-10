@@ -14,7 +14,8 @@ How it works:
     preferring the books in the order of BOOKS below.
   * A cover (from the home page banner) and a contents list are made with Chromium,
     then everything is joined and passed through Ghostscript, which merges the fonts
-    and drawings the pages share (without it the file is hundreds of MB).
+    and drawings the pages share (without it the file is hundreds of MB) and adds
+    A-Z bookmarks for every song and clickable links in the contents.
 """
 import datetime
 import html
@@ -172,6 +173,62 @@ li {{ display: flex; font-family: Lora, serif; font-size: 8.6pt; line-height: 4.
     return cover, contents
 
 
+def pdf_string(text):
+    """A PDF text string that keeps curly quotes and accents (UTF-16 with byte-order mark)."""
+    return '<FEFF' + text.encode('utf-16-be').hex().upper() + '>'
+
+
+def contents_links(contents_pdf, chosen):
+    """pdfmark links making each contents line jump to its song.
+
+    The page numbers printed in the contents are located with pdftotext; each link
+    covers its line from the start of the column to the page number.
+    """
+    expected = iter(chosen)
+    marks = []
+    xml = run('pdftotext', '-bbox', contents_pdf, '-')
+    for n, page in enumerate(re.findall(r'<page width="([\d.]+)" height="([\d.]+)">(.*?)</page>', xml, re.S)):
+        width, height = float(page[0]), float(page[1])
+        words = [(float(a), float(b), float(c), float(d), w) for a, b, c, d, w in
+                 re.findall(r'<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</word>', page[2])]
+        columns = [[], []]
+        for x0, y0, x1, y1, w in words:
+            columns[0 if x1 < width / 2 else 1].append((x0, y0, x1, y1, w))
+        for col in columns:
+            if not col:
+                continue
+            left = min(w[0] for w in col)
+            numbers = sorted((w for w in col if w[4].isdigit() and w[0] > left + 100), key=lambda w: w[1])
+            for x0, y0, x1, y1, w in numbers:
+                s = next(expected)
+                if int(w) != s['out_page']:
+                    raise SystemExit(f'Contents link check failed: found page {w} for {s["song"]}')
+                rect = f'{left - 1:.1f} {height - y1 - 1:.1f} {x1 + 1:.1f} {height - y0 + 1:.1f}'
+                marks.append(f'[/SrcPg {2 + n} /Rect [{rect}] /Border [0 0 0] /Page {s["out_page"]} '
+                             f'/View [/XYZ null null null] /Subtype /Link /ANN pdfmark')
+    if next(expected, None) is not None:
+        raise SystemExit('Contents link check failed: not every song was found in the contents')
+    return marks
+
+
+def bookmarks(chosen):
+    """pdfmark bookmarks: Contents, then the songs under collapsed A-Z letter headings."""
+    marks = [f'[/Title {pdf_string("Contents")} /Page 2 /View [/XYZ null null null] /OUT pdfmark']
+    groups = {}
+    for s in chosen:
+        first = key(s['song'])[:1].upper()
+        groups.setdefault(first if first.isalpha() else '#', []).append(s)
+    for letter, songs in groups.items():
+        marks.append(f'[/Count -{len(songs)} /Title {pdf_string(letter)} /Page {songs[0]["out_page"]} '
+                     f'/View [/XYZ null null null] /OUT pdfmark')
+        for s in songs:
+            title = f'{s["song"]} – {s["artist"]}' if s['artist'] else s['song']
+            marks.append(f'[/Title {pdf_string(title)} /Page {s["out_page"]} /View [/XYZ null null null] /OUT pdfmark')
+    marks.append(f'[/Title {pdf_string(TITLE)} /Author {pdf_string("Cool and Uke")} /DOCINFO pdfmark')
+    marks.append('[/PageMode /UseOutlines /DOCVIEW pdfmark')
+    return marks
+
+
 def print_pdf(html_text, path):
     src = path[:-4] + '.html'
     with open(src, 'w', encoding='utf-8') as f:
@@ -204,9 +261,12 @@ def main():
             parts.append(part)
         joined = os.path.join(workdir, 'joined.pdf')
         run('pdfunite', *parts, joined)
+        marks = os.path.join(workdir, 'marks.ps')
+        with open(marks, 'w', encoding='ascii') as f:
+            f.write('\n'.join(contents_links(contents, chosen) + bookmarks(chosen)) + '\n')
         # RGB conversion avoids an empty colour profile Ghostscript would otherwise write for the cover.
         run('gs', '-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=pdfwrite',
-            '-sColorConversionStrategy=RGB', f'-sOutputFile={OUTPUT}', joined)
+            '-sColorConversionStrategy=RGB', f'-sOutputFile={OUTPUT}', joined, marks)
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 
