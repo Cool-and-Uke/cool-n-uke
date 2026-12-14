@@ -12,12 +12,11 @@ How it works:
   * Songs are matched by title (case, punctuation and quote style ignored).
   * When a song is in several books, the copy kept is one with searchable text,
     preferring the books in the order of BOOKS below.
-  * A cover (from the home page banner) and a contents list are made with Chromium,
-    then everything is joined and passed through Ghostscript, which merges the fonts
+  * The cover is tools/everything-everywhere-cover.pdf, scaled to A4. A contents
+    list is made with Chromium, then everything is joined and passed through Ghostscript, which merges the fonts
     and drawings the pages share (without it the file is hundreds of MB) and adds
     A-Z bookmarks for every song and clickable links in the contents.
 """
-import datetime
 import html
 import os
 import re
@@ -30,6 +29,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPLOADS = os.path.join(REPO, 'uploads')
 OUTPUT = os.path.join(UPLOADS, 'everything_everywhere.pdf')
 TITLE = 'Everything Everywhere'
+COVER = os.path.join(REPO, 'tools', 'everything-everywhere-cover.pdf')
 
 # Songbooks in order of preference for duplicate songs (first wins), with the
 # pages that are not songs (covers).
@@ -117,7 +117,7 @@ def choose(songs):
     return [best[k] for k in sorted(best)]
 
 
-def front_matter_html(chosen):
+def contents_html(chosen):
     fonts = os.path.join(REPO, 'assets', 'cdn2', 'fonts')
     css = f'''
 @font-face {{ font-family: Bebas; src: url("file://{fonts}/Bebas/regular.ttf"); }}
@@ -126,25 +126,6 @@ def front_matter_html(chosen):
 @page {{ size: A4; margin: 0; }}
 html, body {{ margin: 0; padding: 0; }}
 '''
-    books = [label for _, label, _ in BOOKS]
-    cover = f'''<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}
-html, body {{ background: #0d0000; }}
-body {{ color: #fff; width: 210mm; height: 296mm; overflow: hidden; position: relative;
-        font-family: Lora, serif; text-align: center; }}
-img {{ display: block; width: 190mm; margin: 14mm auto 0; }}
-h1 {{ font-family: Bebas, sans-serif; font-weight: normal; color: #dab844; font-size: 70pt;
-      line-height: 1; margin: 22mm 0 0; letter-spacing: 1pt; }}
-.sub {{ font-size: 18pt; margin-top: 8mm; }}
-.count {{ font-size: 14pt; color: #d5d5d5; margin-top: 4mm; font-style: italic; }}
-.books {{ position: absolute; bottom: 16mm; left: 25mm; right: 25mm; font-size: 10pt; color: #a1a1a1; line-height: 1.6; }}
-</style></head><body>
-<img src="file://{UPLOADS}/cool-and-uke-front-page-mill_orig.jpg">
-<h1>{html.escape(TITLE).replace(' ', '<br>', 1)}</h1>
-<div class="sub">Every song from every Cool and Uke songbook</div>
-<div class="count">{len(chosen)} songs, A to Z</div>
-<div class="books">Collected from {html.escape(', '.join(books[:-1]))} and {html.escape(books[-1])}.
-<br><br>{datetime.date.today():%B %Y}</div>
-</body></html>'''
 
     items = []
     for s in chosen:
@@ -170,7 +151,7 @@ li {{ display: flex; font-family: Lora, serif; font-size: 8.6pt; line-height: 4.
 .artist {{ color: #777; font-style: italic; }}
 .p {{ padding-left: 2mm; }}
 </style></head><body>{"".join(sections)}</body></html>'''
-    return cover, contents
+    return contents
 
 
 def pdf_string(text):
@@ -245,14 +226,13 @@ def main():
         contents_pages = -(-len(chosen) // (CONTENTS_PER_COLUMN * CONTENTS_COLUMNS))
         for i, s in enumerate(chosen):
             s['out_page'] = 2 + contents_pages + i
-        cover_html, contents_html = front_matter_html(chosen)
 
-        cover_all = os.path.join(workdir, 'cover-all.pdf')
+        # The supplied cover is larger than A4 (same shape), so scale it to match the songs.
         cover = os.path.join(workdir, 'cover.pdf')
+        run('gs', '-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=pdfwrite', '-sPAPERSIZE=a4',
+            '-dFIXEDMEDIA', '-dPDFFitPage', '-dFirstPage=1', '-dLastPage=1', f'-sOutputFile={cover}', COVER)
         contents = os.path.join(workdir, 'contents.pdf')
-        print_pdf(cover_html, cover_all)
-        run('pdfseparate', '-f', '1', '-l', '1', cover_all, cover)  # Chromium adds a spill-over page
-        print_pdf(contents_html, contents)
+        print_pdf(contents_html(chosen), contents)
 
         parts = [cover, contents]
         for s in chosen:
@@ -264,7 +244,7 @@ def main():
         marks = os.path.join(workdir, 'marks.ps')
         with open(marks, 'w', encoding='ascii') as f:
             f.write('\n'.join(contents_links(contents, chosen) + bookmarks(chosen)) + '\n')
-        # RGB conversion avoids an empty colour profile Ghostscript would otherwise write for the cover.
+        # RGB conversion avoids empty colour profiles Ghostscript can otherwise write.
         run('gs', '-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=pdfwrite',
             '-sColorConversionStrategy=RGB', f'-sOutputFile={OUTPUT}', joined, marks)
     finally:
