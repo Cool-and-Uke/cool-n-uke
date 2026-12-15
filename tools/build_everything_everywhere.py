@@ -15,7 +15,8 @@ How it works:
   * The cover is tools/everything-everywhere-cover.pdf, scaled to A4. A contents
     list is made with Chromium, then everything is joined and passed through Ghostscript, which merges the fonts
     and drawings the pages share (without it the file is hundreds of MB) and adds
-    A-Z bookmarks for every song and clickable links in the contents.
+    bookmarks for every song (by title and by artist) and clickable links in
+    the contents.
 """
 import html
 import os
@@ -192,19 +193,75 @@ def contents_links(contents_pdf, chosen):
     return marks
 
 
-def bookmarks(chosen):
-    """pdfmark bookmarks: Contents, then the songs under collapsed A-Z letter headings."""
-    marks = [f'[/Title {pdf_string("Contents")} /Page 2 /View [/XYZ null null null] /OUT pdfmark']
-    groups = {}
+NO_ARTIST = '(Artist not given)'
+
+
+def artist_key(name):
+    """Match artist spellings: ignore a leading "The", "&" vs "and", full stops and punctuation."""
+    return re.sub(r'^the ', '', key(name.replace('.', '')))
+
+
+def artists_of(song):
+    """The artists a song is listed under: brackets dropped, "A/B" credits split."""
+    names = re.sub(r'\s*\(.*?\)', '', song['artist']).strip()
+    return [n.strip() for n in names.split('/') if n.strip()] or [NO_ARTIST]
+
+
+def by_artist(chosen):
+    """[(display name, [songs])] sorted A-Z, ignoring a leading "The"."""
+    songs, spellings = {}, {}
     for s in chosen:
-        first = key(s['song'])[:1].upper()
-        groups.setdefault(first if first.isalpha() else '#', []).append(s)
-    for letter, songs in groups.items():
-        marks.append(f'[/Count -{len(songs)} /Title {pdf_string(letter)} /Page {songs[0]["out_page"]} '
-                     f'/View [/XYZ null null null] /OUT pdfmark')
+        for name in artists_of(s):
+            k = artist_key(name) if name != NO_ARTIST else '~'
+            songs.setdefault(k, []).append(s)
+            spellings.setdefault(k, []).append(name)
+    # Show each artist under the spelling used most often (shortest on a tie).
+    display = {k: max(set(v), key=lambda n: (v.count(n), -len(n))) for k, v in spellings.items()}
+    return [(display[k], songs[k]) for k in sorted(songs)]
+
+
+def letter_of(text):
+    first = text[:1].upper()
+    return first if first.isalpha() else '#'
+
+
+def bookmarks(chosen):
+    """pdfmark bookmarks: Contents; Songs A-Z by letter; Artists A-Z by letter, then artist.
+
+    In pdfmark, /Count is the number of direct children; negative means shown closed.
+    """
+    def mark(title, page, count=None):
+        c = f'/Count {count} ' if count is not None else ''
+        return f'[{c}/Title {pdf_string(title)} /Page {page} /View [/XYZ null null null] /OUT pdfmark'
+
+    marks = [mark('Contents', 2)]
+
+    songs_by_letter = {}
+    for s in chosen:
+        songs_by_letter.setdefault(letter_of(key(s['song'])), []).append(s)
+    marks.append(mark('Songs A–Z', chosen[0]['out_page'], len(songs_by_letter)))
+    for letter, songs in songs_by_letter.items():
+        marks.append(mark(letter, songs[0]['out_page'], -len(songs)))
         for s in songs:
-            title = f'{s["song"]} – {s["artist"]}' if s['artist'] else s['song']
-            marks.append(f'[/Title {pdf_string(title)} /Page {s["out_page"]} /View [/XYZ null null null] /OUT pdfmark')
+            marks.append(mark(f'{s["song"]} – {s["artist"]}' if s['artist'] else s['song'], s['out_page']))
+
+    artists_by_letter = {}
+    for name, songs in by_artist(chosen):
+        letter = '…' if name == NO_ARTIST else letter_of(artist_key(name))
+        artists_by_letter.setdefault(letter, []).append((name, songs))
+    first_artist_page = next(iter(artists_by_letter.values()))[0][1][0]['out_page']
+    marks.append(mark('Artists A–Z', first_artist_page, len(artists_by_letter)))
+    for letter, artists in artists_by_letter.items():
+        marks.append(mark(letter if letter != '…' else NO_ARTIST, artists[0][1][0]['out_page'], -len(artists)))
+        for name, songs in artists:
+            if letter == '…':  # the songs themselves, without an artist level
+                marks.pop()
+                marks.append(mark(NO_ARTIST, songs[0]['out_page'], -len(songs)))
+                marks.extend(mark(s['song'], s['out_page']) for s in songs)
+                continue
+            marks.append(mark(name, songs[0]['out_page'], -len(songs)))
+            marks.extend(mark(s['song'], s['out_page']) for s in songs)
+
     marks.append(f'[/Title {pdf_string(TITLE)} /Author {pdf_string("Cool and Uke")} /DOCINFO pdfmark')
     marks.append('[/PageMode /UseOutlines /DOCVIEW pdfmark')
     return marks
@@ -253,6 +310,9 @@ def main():
     print(f'{OUTPUT}: {len(chosen)} songs, {page_count(OUTPUT)} pages, {os.path.getsize(OUTPUT) / 1e6:.1f} MB')
     for s in chosen:
         print(f'  {s["out_page"]:4}  {s["song"]} - {s["artist"]}  [{s["label"]} p{s["page"]}]')
+    print('Artists:')
+    for name, songs in by_artist(chosen):
+        print(f'  {name}: ' + '; '.join(s['song'] for s in songs))
 
 
 if __name__ == '__main__':
