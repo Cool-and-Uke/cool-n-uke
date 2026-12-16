@@ -6,45 +6,65 @@ GitHub builds the site with [Jekyll](https://jekyllrb.com/) automatically
 every time a change is committed to `main`. The live site updates a minute or
 two later. Nothing needs to be installed to edit it.
 
-## Adding a song to The Bench Songs page
+## Editing the site (Pages CMS)
 
-Do all of this in your web browser on github.com, in this repository.
+The easiest way to edit the site is [Pages CMS](https://pagescms.org), a free
+website that shows simple forms instead of code. Nothing needs installing, and
+it works in any browser on Windows, Mac or a phone.
 
-1. **Upload the PDF.** Open the `bench` folder, click **Add file → Upload
-   files**, drag the PDF in, and click **Commit changes**.
-   Use a simple file name: lower case, no spaces (use `_` instead), e.g.
-   `stand_by_me.pdf`.
-2. **Add it to the list.** Open `_data/bench.yml` and click the pencil icon
-   (Edit). Copy an existing entry, paste it on new lines, and change it, e.g.
+**First time:** you need a GitHub account that has been given permission to
+edit this repository. Go to <https://app.pagescms.org>, click **Sign in with
+GitHub**, and pick the `cool-n-uke` repository.
 
-   ```yaml
-   - title: Stand By Me
-     file: stand_by_me.pdf
-     date: 19/06
-   ```
+The menu on the left then lists everything you can change:
 
-   The `file` must match the uploaded file name exactly. Order doesn't matter,
-   because the page sorts the songs A–Z itself. The comments at the top of the
-   file explain the optional settings (`highlight`, `hidden`).
-3. Click **Commit changes**.
+| Menu item | What it changes |
+|---|---|
+| Gigs (Live page) | The gigs on the Live page. Delete a gig once it has happened. |
+| Set lists | The download buttons on the Set Lists page. |
+| Bench songs | The song list on The Bench Songs page. |
+| Song books | The download buttons on the Song Books page. |
+| Videos | The video links on the Videos page. |
+| *…* page | The words on that page. |
 
-To remove a song, delete its entry from `_data/bench.yml` (and the PDF from
-`bench`, if it's no longer wanted).
+**To add something** (a gig, a song, a set list): open the list, click **Add
+an entry**, fill in the boxes, and click **Save**. For a PDF, click the file
+box and upload the PDF there. Lists like the bench songs and gigs are sorted
+on the page automatically, so the order you add them in doesn't matter.
 
-If the site doesn't update, open the **Actions** tab: a red cross means the
-build failed, and clicking it shows why. The usual cause is a mistake in
-`bench.yml`, such as missing spaces at the start of a line or a title with a
-colon that isn't in "double quotes".
+**To change the words on a page**, open that page and type, as in a word
+processor. Leave lines that look like `{% include … %}` or `{: .button}`
+alone: they insert the lists and button styles.
+
+Each **Save** updates the live site a minute or two later.
+
+If the site doesn't update, open this repository on github.com and look at the
+**Actions** tab: a red cross means the build failed, and clicking it shows why.
+
+### Editing on github.com instead
+
+Every list is a plain text file in `_data/` (`gigs.yml`, `setlists.yml`,
+`bench.yml`, `songbooks.yml`, `videos.yml`), and each page is a `.md` file in
+the top folder. Each list file starts with notes explaining its entries. Open
+the file on github.com, click the pencil icon (Edit), copy an existing entry,
+change it, and click **Commit changes**. Upload PDFs with **Add file → Upload
+files** into `bench/`, `setlists/` or `uploads/`.
+
+Keep the spaces at the start of each line in the list files, and put text that
+contains a colon (:) in "double quotes".
 
 ## How the site is put together
 
-- `_layouts/default.html`: the shared page template (header, menu, footer).
-- `_data/navigation.yml`: the menu items.
-- `_data/bench.yml`: the Bench Songs list.
-- `the-bench-songs.html`: built from the template and `bench.yml`.
-- The other `.html` pages are copied to the site exactly as they are (they have
-  no `---` header). They can be moved onto the template one at a time.
-- `bench/`, `uploads/`, `assets/`, `files/`: PDFs, images, styles and scripts.
+- `_layouts/default.html`: the page template (header, menu, footer).
+- `assets/site.css`: all the styling. `assets/fonts/`: the fonts.
+- `_data/navigation.yml`: the menu.
+- `_data/*.yml`: the lists shown on the pages (see above).
+- `_includes/`: the small templates that turn those lists into buttons, the
+  bench song list and the gig list.
+- `*.md`: one file per page, written in Markdown. Each keeps its old address,
+  for example `live.md` is published as `live.html`.
+- `bench/`, `setlists/`, `uploads/`: PDFs and other downloads.
+- `.pages.yml`: the Pages CMS forms.
 
 ## Everything Everywhere songbook
 
@@ -69,4 +89,4 @@ bundle install
 bundle exec jekyll serve
 ```
 
-and open http://localhost:4000/the-bench-songs.html.
+and open http://localhost:4000/.

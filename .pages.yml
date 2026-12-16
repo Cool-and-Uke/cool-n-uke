@@ -1,0 +1,290 @@
+# Pages CMS (https://pagescms.org): simple forms for editing this site.
+# Sign in at https://app.pagescms.org with a GitHub account that can edit
+# this repository. See README.md.
+
+media:
+  - name: bench
+    label: Bench PDFs
+    input: bench
+    output: /bench
+    extensions: [pdf]
+  - name: setlists
+    label: Set list PDFs
+    input: setlists
+    output: /setlists
+    extensions: [pdf]
+  - name: uploads
+    label: Song books and other files
+    input: uploads
+    output: /uploads
+    extensions: [pdf, zip, jpg, jpeg, png]
+
+settings:
+  content:
+    merge: true
+
+content:
+  - name: gigs
+    label: Gigs (Live page)
+    type: file
+    path: _data/gigs.yml
+    list: true
+    fields:
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: time
+        label: Time
+        type: string
+        description: "For example: 2pm – 5pm"
+      - name: place
+        label: Place
+        type: string
+        required: true
+      - name: details
+        label: Details
+        type: text
+        description: Optional extra words shown under the place.
+
+  - name: setlists
+    label: Set lists
+    type: file
+    path: _data/setlists.yml
+    list: true
+    fields:
+      - name: title
+        label: Button text
+        type: string
+        required: true
+      - name: file
+        label: PDF
+        type: file
+        required: true
+        options:
+          media: setlists
+          extensions: [pdf]
+
+  - name: bench
+    label: Bench songs
+    type: file
+    path: _data/bench.yml
+    list: true
+    fields:
+      - name: title
+        label: Song title
+        type: string
+        required: true
+      - name: file
+        label: PDF
+        type: file
+        required: true
+        options:
+          media: bench
+          extensions: [pdf]
+      - name: date
+        label: Date
+        type: string
+        description: Optional, shown in brackets after the title, for example 25/01.
+      - name: highlight
+        label: Show in gold
+        type: boolean
+      - name: hidden
+        label: Hide from the list
+        type: boolean
+        description: Keeps the PDF on the site but leaves the song off the page.
+
+  - name: songbooks
+    label: Song books
+    type: file
+    path: _data/songbooks.yml
+    list: true
+    fields:
+      - name: title
+        label: Button text
+        type: string
+        required: true
+      - name: file
+        label: PDF or ZIP
+        type: file
+        required: true
+        options:
+          media: uploads
+          extensions: [pdf, zip]
+      - name: large
+        label: Big button
+        type: boolean
+      - name: divider
+        label: Line above (starts a new book)
+        type: boolean
+
+  - name: videos
+    label: Videos
+    type: file
+    path: _data/videos.yml
+    list: true
+    fields:
+      - name: title
+        label: Button text
+        type: string
+        required: true
+      - name: url
+        label: Video web address
+        type: string
+        required: true
+
+  # The text on each page. Lines like {% include ... %} pull in the lists
+  # above; leave them where they are.
+  - name: page-home
+    label: "Home page"
+    type: file
+    path: index.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-song-books
+    label: "Song Books page"
+    type: file
+    path: song-books.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-the-bench-songs
+    label: "Bench Songs page"
+    type: file
+    path: the-bench-songs.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-live
+    label: "Live page"
+    type: file
+    path: live.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-set-lists
+    label: "Set Lists page"
+    type: file
+    path: set-lists.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-videos
+    label: "Videos page"
+    type: file
+    path: videos.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-contact
+    label: "Contact page"
+    type: file
+    path: contact.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
+
+  - name: page-friends-clubs
+    label: "Friends Clubs page"
+    type: file
+    path: friends-clubs.md
+    fields:
+      - { name: layout, type: string, hidden: true }
+      - { name: title, type: string, hidden: true }
+      - { name: permalink, type: string, hidden: true }
+      - { name: heading, label: Heading, type: string, description: "The big heading at the top of the page." }
+      - name: body
+        label: Page text
+        type: rich-text
+        options:
+          format: markdown
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+            - { start: "{:", end: "}" }
