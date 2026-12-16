@@ -82,11 +82,15 @@ lists every song and which book it was taken from, so check that list.
 
 ## Previewing locally (optional)
 
-Needs Ruby. Then:
+Uses the same Jekyll version and plugins as GitHub Pages. On Debian/Ubuntu:
 
 ```sh
+sudo apt install ruby ruby-dev build-essential libssl-dev
+gem install --user-install bundler
+bundle config set --local path vendor/bundle
 bundle install
 bundle exec jekyll serve
 ```
 
-and open http://localhost:4000/.
+and open http://localhost:4000/. The site rebuilds itself when a file changes.
+The gems go into `vendor/`, which git ignores.
