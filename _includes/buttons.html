@@ -1,0 +1,12 @@
+{%- comment -%}
+  Links are relative ("uploads/x.pdf"), so the site works on any web address.
+  A column of download buttons. Use: {% include buttons.html items=site.data.setlists %}
+  Each item has a title and either a file (in this site) or a url (another site).
+{%- endcomment -%}
+<div class="buttons">
+{%- for item in include.items %}
+  {%- if item.divider %}<hr>{% endif %}
+  {%- if item.file %}{% assign link = item.file | remove_first: "/" %}{% else %}{% assign link = item.url %}{% endif %}
+  <p><a class="button{% if item.large %} large{% endif %}" href="{{ link }}" target="_blank" rel="noopener">{{ item.title }}</a></p>
+{%- endfor %}
+</div>

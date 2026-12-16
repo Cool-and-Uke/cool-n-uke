@@ -1,0 +1,18 @@
+# Gigs on the "Live" page. The page shows them in date order.
+# The easy way to edit this list is Pages CMS (see README.md).
+# Delete a gig once it has happened.
+#
+#   date:     The day, as year-month-day, e.g. 2026-08-16
+#   time:     Optional, e.g. 12pm – 3pm
+#   place:    Where it is.
+#   details:  Optional. Any extra words.
+
+- date: 2026-08-16
+  time: 12pm – 3pm
+  place: The Band Stand, Shrewsbury Quarry
+  details: We will be joining in the fun at the Band Stand.
+
+- date: 2026-08-22
+  time: 2pm – 5pm
+  place: The Pheasant, Wellington
+  details: '"Summer strum in the pub"'

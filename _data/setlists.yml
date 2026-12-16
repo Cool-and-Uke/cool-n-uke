@@ -1,0 +1,12 @@
+# Downloads on the "Set Lists" page, top to bottom.
+# The easy way to edit this list is Pages CMS (see README.md).
+# Delete a set list once the gig has happened.
+#
+#   title:  The text on the button.
+#   file:   The PDF, e.g. /setlists/my_set_list.pdf
+
+- title: Shrewsbury Band Stand 2026 set list
+  file: /setlists/cool_and_uke_set_list_for_bandstand_shrewsbury_16-08-26.pdf
+
+- title: Shrewsbury Ukeing Wolves play list
+  file: /setlists/ukeing_wolves_songs_pdf_for_bandstand_shrewsbury_16-08-26.pdf

@@ -119,11 +119,11 @@ def choose(songs):
 
 
 def contents_html(chosen):
-    fonts = os.path.join(REPO, 'assets', 'cdn2', 'fonts')
+    fonts = os.path.join(REPO, 'assets', 'fonts')
     css = f'''
-@font-face {{ font-family: Bebas; src: url("file://{fonts}/Bebas/regular.ttf"); }}
-@font-face {{ font-family: Lora; src: url("file://{fonts}/Lora/regular.ttf"); }}
-@font-face {{ font-family: Lora; font-style: italic; src: url("file://{fonts}/Lora/italic.ttf"); }}
+@font-face {{ font-family: Bebas; src: url("file://{fonts}/bebas.ttf"); }}
+@font-face {{ font-family: Lora; src: url("file://{fonts}/lora-regular.ttf"); }}
+@font-face {{ font-family: Lora; font-style: italic; src: url("file://{fonts}/lora-italic.ttf"); }}
 @page {{ size: A4; margin: 0; }}
 html, body {{ margin: 0; padding: 0; }}
 '''

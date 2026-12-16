@@ -1,0 +1,19 @@
+{%- comment -%}
+  The Bench Songs list: A-Z, one group per first letter.
+  Songs marked "highlight" are gold; songs marked "hidden" are left out.
+{%- endcomment -%}
+{%- assign songs = include.songs | sort: "title" -%}
+{%- assign letter = "" -%}
+<div class="song-list">
+{%- for song in songs %}
+  {%- if song.hidden %}{% continue %}{% endif %}
+  {%- assign first = song.title | slice: 0 | upcase %}
+  {%- if first != letter %}
+    {%- unless letter == "" %}</div>{% endunless %}
+  <div class="letter">
+    {%- assign letter = first %}
+  {%- endif %}
+    <a href="{{ song.file | remove_first: "/" }}" target="_blank" rel="noopener"{% if song.highlight %} class="highlight"{% endif %}>{{ song.title }}{% if song.date %} ({{ song.date }}){% endif %}</a>
+{%- endfor %}
+  {%- unless letter == "" %}</div>{% endunless %}
+</div>

@@ -1,9 +1,13 @@
 title: Cool and Uke
+description: Ukulele club. Tuesdays from 19:30 at The Mill at Leighton.
 url: https://www.coolanduke.org
 
-# Pages with a "---" header at the top are built from _layouts/default.html.
-# Every other file (the older HTML pages, PDFs, images) is published unchanged.
+# Every page is a .md file built from _layouts/default.html. The lists on the
+# Song Books, Bench, Live, Set Lists and Videos pages come from _data/*.yml.
+markdown: kramdown
 exclude:
   - README.md
+  - Gemfile
+  - Gemfile.lock
   - obsolete
   - tools

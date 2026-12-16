@@ -1,0 +1,52 @@
+# Buttons on the "Song Books" page, top to bottom.
+# The easy way to edit this list is Pages CMS (see README.md).
+#
+#   title:    The text on the button.
+#   file:     The PDF or ZIP, e.g. /uploads/book_2_-_this_is_your_music.pdf
+#   large:    Optional. "yes" makes a bigger button.
+#   divider:  Optional. "yes" draws a line above this button, to start a new book.
+
+- title: Everything Everywhere
+  file: /uploads/everything_everywhere.pdf
+  large: yes
+
+- title: "Book 1: Songs To Learn And Spoil complete book"
+  file: /uploads/songs-to-learn-and-spoil-1.2.pdf
+  large: yes
+
+- title: "Book 1: individual song sheets 1 … A – Fols"
+  file: /uploads/book_1_section_1.zip
+
+- title: "Book 1: individual song sheets 2 … Fou – O"
+  file: /uploads/book_1_section_2.zip
+
+- title: "Book 1: individual song sheets 3 … P – Y"
+  file: /uploads/book_1_section_3.zip
+
+- title: "Book 2: This Is Your Music … complete book"
+  file: /uploads/book_2_-_this_is_your_music.pdf
+  divider: yes
+
+- title: "Book 2: individual song sheets"
+  file: /uploads/book_2_-_this_is_your_music.zip
+
+- title: "Book 3: Songs For Social Distancing … complete book"
+  file: /uploads/book_3_songs_for_social_distancing.pdf
+  divider: yes
+
+- title: "Book 3: individual song sheets"
+  file: /uploads/book_3_songs_for_social_distancing.zip
+
+- title: "Book 4: Greatest Hits Part 1, A – M (2024 second issue)"
+  file: /uploads/cau_greatest_hits_part_1_-_a_to_m_2024_second_issue.pdf
+  divider: yes
+
+- title: "Book 4: Greatest Hits Part 2, N – Y (2024 second issue)"
+  file: /uploads/cau_greatest_hits_part_2_-_n_to_y_2024_second_issue.pdf
+
+- title: "Book 5: I've Started So I'll Finish … complete book"
+  file: /uploads/book_5_-_ive_started_so_ill_finish.pdf
+  divider: yes
+
+- title: "Book 5: individual song sheets"
+  file: /uploads/book_5_-_ive_started_so_ill_finish.zip

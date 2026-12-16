@@ -1,0 +1,17 @@
+{%- comment -%} The gig list on the Live page, in date order. {%- endcomment -%}
+{%- assign gigs = include.gigs | sort: "date" -%}
+{%- if gigs.size > 0 %}
+<ul class="events">
+{%- for gig in gigs %}
+  <li>
+    <span class="when">{{ gig.date | date: "%A %-d %B %Y" }}{% if gig.time %}, {{ gig.time }}{% endif %}</span>
+    <span class="where">{{ gig.place }}</span>
+    {%- if gig.details %}
+    {{ gig.details | markdownify }}
+    {%- endif %}
+  </li>
+{%- endfor %}
+</ul>
+{%- else %}
+<p>No gigs booked at the moment.</p>
+{%- endif %}
